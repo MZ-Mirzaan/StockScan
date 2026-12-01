@@ -1,97 +1,15 @@
-
 {% extends "base.html" %}
-
 {% block title %}Product Lookup | StockScan{% endblock %}
-
 {% block content %}
-
 <section class="lookup-workspace">
-
-    <div class="intro">
-        <div class="eyebrow">PRODUCT INTELLIGENCE</div>
-        <h1>Product Lookup</h1>
-        <p>Scan a barcode or enter it manually to find product information.</p>
-    </div>
-
-    <section class="search-panel">
-
-        <form id="barcodeForm">
-
-            <label for="barcodeInput">Barcode</label>
-
-            <div class="search-box">
-
-                <svg class="search-icon" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor"
-                     stroke-width="1.8">
-                    <path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/>
-                </svg>
-
-                <input
-                    type="text"
-                    id="barcodeInput"
-                    name="barcode"
-                    placeholder="Scan or enter barcode..."
-                    autocomplete="off"
-                    autofocus
-                >
-
-                <button type="submit" id="searchButton">
-                    Search
-                    <span>↵</span>
-                </button>
-
-            </div>
-
-            <div class="input-hint">
-                <span class="hint-key">ENTER</span>
-                Press Enter to search
-                <span class="hint-divider">·</span>
-                USB barcode scanners supported
-            </div>
-
-        </form>
-
-        <div id="searchMessage" class="search-message" hidden></div>
-
-    </section>
-
-    <!-- Search results will appear here -->
-    <section id="searchResults" class="results-section" hidden>
-    </section>
-
-    <section class="history-section">
-
-        <div class="section-header">
-            <div>
-                <h2>Recent searches</h2>
-                <p>Your recently looked-up products.</p>
-            </div>
-
-            <button type="button" id="clearHistory" class="text-button">
-                Clear history
-            </button>
-        </div>
-
-        <div id="historyList" class="history-list">
-
-            <div class="empty-history">
-                <div class="empty-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.7">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 7v5l3 2"/>
-                    </svg>
-                </div>
-
-                <h3>No recent searches</h3>
-                <p>Your lookup history will appear here.</p>
-            </div>
-
-        </div>
-
-    </section>
-
-</section>
-
-{% endblock %}
+<div class="intro"><div class="eyebrow">BARCODE LOOKUP</div><h1>Product Lookup</h1><p>Scan a barcode or enter it manually to find product information.</p></div>
+<section class="search-panel"><form id="barcodeForm"><label for="barcodeInput">Barcode</label>
+<div class="search-box"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/></svg>
+<input type="text" id="barcodeInput" name="barcode" placeholder="Scan or enter barcode..." autocomplete="off" autofocus>
+<button type="submit" id="searchButton">Search <span>↵</span></button></div>
+<div class="input-hint"><span class="hint-key">ENTER</span> Press Enter to search <span class="hint-divider">·</span> USB barcode scanners supported</div></form>
+<div id="searchMessage" class="search-message" role="status" aria-live="polite" hidden></div></section>
+<section id="searchResults" class="results-section" aria-live="polite" hidden></section>
+<section class="history-section"><div class="section-header"><div><h2>Recent searches</h2><p>Your recently looked-up products on this computer.</p></div><button type="button" id="clearHistory" class="text-button">Clear history</button></div>
+<div id="historyList" class="history-list"><div class="empty-history"><h3>No recent searches</h3><p>Your lookup history will appear here.</p></div></div></section>
+</section>{% endblock %}

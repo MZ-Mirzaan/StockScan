@@ -1,51 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>{% block title %}StockScan{% endblock %}</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111522">
+<title>{% block title %}StockScan{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
-<body>
-    <div class="app-shell">
-
-        <header class="topbar">
-            <a href="/" class="brand">
-                <div class="brand-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2">
-                        <path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/>
-                    </svg>
-                </div>
-
-                <span>StockScan</span>
-            </a>
-
-            <div class="header-right">
-                <div class="connection-status">
-                    <span class="status-dot {{ 'online' if db_connected else 'offline' }}"></span>
-                    <span>{{ 'Connected' if db_connected else 'Disconnected' }}</span>
-                </div>
-            </div>
-        </header>
-
-        <main class="main-content">
-            {% block content %}{% endblock %}
-        </main>
-
-        <footer class="app-footer">
-            <span>StockScan</span>
-            <span class="footer-separator">·</span>
-            <span>Product Intelligence</span>
-        </footer>
-
-    </div>
-
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-</body>
-</html>
+<body><div class="app-shell">
+<header class="topbar"><a href="/" class="brand"><div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/></svg></div><span>StockScan</span></a></header>
+<main class="main-content">{% block content %}{% endblock %}</main>
+<footer class="app-footer"><span>StockScan</span><span class="footer-separator">·</span><span>Product information by Open Food Facts</span></footer>
+</div><script src="{{ url_for('static', filename='js/app.js') }}"></script></body></html>
