@@ -85,11 +85,10 @@ py --version
 ### 1. Clone the repository
 
 ```powershell
-git clone https://github.com/YOUR-USERNAME/StockScan.git
+git clone https://github.com/MZ-Mirzaan/StockScan.git
 cd StockScan
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username and use the repository URL you created.
 
 ### 2. Create a virtual environment
 
