@@ -1,135 +1,85 @@
+"""SQLite storage for StockScan's local lookup history.
 
-import os
-import pyodbc
-from dotenv import load_dotenv
+Product information is retrieved from Open Food Facts. SQLite is used only
+to keep a small history of searches on this computer.
+"""
+import sqlite3
+from datetime import datetime
+from pathlib import Path
 
-load_dotenv()
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATABASE_DIR = PROJECT_ROOT / "instance"
+DATABASE_PATH = DATABASE_DIR / "stockscan.db"
 
 
 def get_connection():
-    server = os.getenv("DB_SERVER")
-    database = os.getenv("DB_NAME")
-    username = os.getenv("DB_USER")
-    password = os.getenv("DB_PASSWORD")
-    driver = os.getenv(
-        "DB_DRIVER",
-        "ODBC Driver 17 for SQL Server"
-    )
-
-    connection_string = (
-        f"DRIVER={{{driver}}};"
-        f"SERVER={server};"
-        f"DATABASE={database};"
-        f"UID={username};"
-        f"PWD={password};"
-        "Encrypt=yes;"
-        "TrustServerCertificate=yes;"
-        "Connection Timeout=10;"
-    )
-
-    return pyodbc.connect(connection_string)
+    DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DATABASE_PATH)
+    connection.row_factory = sqlite3.Row
+    return connection
 
 
-def find_product(barcode):
-    connection = get_connection()
-
-    try:
-        cursor = connection.cursor()
-
-        cursor.execute("""
-            SELECT TOP 1
-                ProductID,
-                ProductCode,
-                ProductDescription,
-                CostPrice,
-                RetailPrice,
-                BarCode
-            FROM dbo.Products
-            WHERE BarCode = ?
-        """, barcode)
-
-        row = cursor.fetchone()
-
-        if not row:
-            return None
-
-        return {
-            "product_id": row.ProductID,
-            "product_code": row.ProductCode,
-            "name": row.ProductDescription.strip(),
-            "cost_price": float(row.CostPrice),
-            "retail_price": float(row.RetailPrice),
-            "barcode": row.BarCode,
-            "source": "local"
-        }
-
-    finally:
-        connection.close()
+def init_db():
+    with get_connection() as connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS lookup_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                barcode TEXT NOT NULL,
+                product_name TEXT,
+                source TEXT NOT NULL,
+                found INTEGER NOT NULL DEFAULT 0,
+                looked_up_at TEXT NOT NULL
+            )
+        """)
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_lookup_history_date
+            ON lookup_history(looked_up_at DESC)
+        """)
 
 
 def save_lookup_history(barcode, product_name, source, found):
-    connection = get_connection()
-
-    try:
-        cursor = connection.cursor()
-
-        cursor.execute("""
-            INSERT INTO dbo.LookupHistory
-                (Barcode, ProductName, Source, Found)
-            VALUES (?, ?, ?, ?)
-        """, barcode, product_name, source, found)
-
-        connection.commit()
-
-    finally:
-        connection.close()
+    with get_connection() as connection:
+        connection.execute("""
+            INSERT INTO lookup_history
+                (barcode, product_name, source, found, looked_up_at)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            barcode,
+            product_name,
+            source,
+            1 if found else 0,
+            datetime.now().astimezone().isoformat(timespec="seconds")
+        ))
 
 
 def get_recent_history(limit=10):
-    connection = get_connection()
+    with get_connection() as connection:
+        rows = connection.execute("""
+            SELECT id, barcode, product_name, source, found, looked_up_at
+            FROM lookup_history
+            ORDER BY id DESC
+            LIMIT ?
+        """, (max(1, min(int(limit), 100)),)).fetchall()
 
-    try:
-        cursor = connection.cursor()
+    results = []
+    for row in rows:
+        try:
+            looked_up = datetime.fromisoformat(row["looked_up_at"])
+            formatted_time = looked_up.strftime("%d %b %Y, %H:%M")
+        except (TypeError, ValueError):
+            formatted_time = row["looked_up_at"]
 
-        cursor.execute("""
-            SELECT TOP (?)
-                LookupID,
-                Barcode,
-                ProductName,
-                Source,
-                Found,
-                LookedUpAt
-            FROM dbo.LookupHistory
-            ORDER BY LookedUpAt DESC
-        """, limit)
-
-        rows = cursor.fetchall()
-
-        return [
-            {
-                "id": row.LookupID,
-                "barcode": row.Barcode,
-                "name": row.ProductName or "Unknown product",
-                "source": row.Source,
-                "found": bool(row.Found),
-                "looked_up_at": row.LookedUpAt.strftime(
-                    "%d %b %Y, %H:%M"
-                )
-            }
-            for row in rows
-        ]
-
-    finally:
-        connection.close()
+        results.append({
+            "id": row["id"],
+            "barcode": row["barcode"],
+            "name": row["product_name"] or "Unknown product",
+            "source": row["source"],
+            "found": bool(row["found"]),
+            "looked_up_at": formatted_time
+        })
+    return results
 
 
 def clear_lookup_history():
-    connection = get_connection()
-
-    try:
-        cursor = connection.cursor()
-        cursor.execute("DELETE FROM dbo.LookupHistory")
-        connection.commit()
-
-    finally:
-        connection.close()
+    with get_connection() as connection:
+        connection.execute("DELETE FROM lookup_history")
