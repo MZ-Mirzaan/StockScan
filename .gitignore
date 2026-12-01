@@ -1,34 +1,15 @@
-
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-
-# Virtual environment
 .venv/
 venv/
-env/
 
-# Environment variables and credentials
-.env
-.env.*
-
-# Allow example configuration
-!.env.example
-
-# IDE
-.vscode/
-.idea/
-
-# Logs
-logs/
+# Local database and runtime files
+instance/
 *.log
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-
-# OS
+# IDE / OS
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
