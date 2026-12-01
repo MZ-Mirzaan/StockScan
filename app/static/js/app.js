@@ -71,7 +71,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     const image = createElement("img", "product-image");
                     image.src = imageUrl.href;
                     image.alt = product.name || "Product image";
-                    image.loading = "lazy";
+                    image.loading = "eager";
+                    image.decoding = "async";
                     body.appendChild(image);
                 }
             } catch {

@@ -1,7 +1,6 @@
 
 import requests
 
-
 API_URL = "https://world.openfoodfacts.org/api/v3/product/{}"
 
 HEADERS = {
@@ -29,7 +28,14 @@ def find_external_product(barcode):
         response.raise_for_status()
         data = response.json()
 
-        if data.get("status") != 1:
+        # Support the current API success response
+        status = data.get("status")
+        result_id = data.get("result", {}).get("id")
+
+        if status not in ("success", 1, "1"):
+            return None
+
+        if result_id and result_id != "product_found":
             return None
 
         product = data.get("product", {})
