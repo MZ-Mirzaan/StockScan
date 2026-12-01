@@ -61,7 +61,47 @@ document.addEventListener("DOMContentLoaded", () => {
             "Product details are supplied by Open Food Facts and may be incomplete or user-contributed."));
         body.append(details);
         card.append(body);
+        const priceSection = el("section", "price-section");
+        priceSection.append(el("h4", "price-section-title", "UK price observations"));
+        priceSection.append(el("p", "price-loading", "Checking Open Prices..."));
+        card.append(priceSection);
         results.append(card);
+        loadUkPrices(product.barcode, priceSection);
+    }
+
+    async function loadUkPrices(barcode, container) {
+        try {
+            const response = await fetch(`/api/prices/${encodeURIComponent(barcode)}`);
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || "Price information is unavailable.");
+            container.replaceChildren();
+            container.append(el("h4", "price-section-title", "UK price observations"));
+            if (!data.prices.length) {
+                container.append(el("p", "price-empty", data.message));
+            } else {
+                const list = el("div", "price-list");
+                data.prices.forEach(item => {
+                    const row = el("div", "price-row");
+                    const main = el("div", "price-main");
+                    main.append(el("strong", "price-amount",
+                        new Intl.NumberFormat("en-GB", {style:"currency",currency:"GBP"}).format(item.price)));
+                    main.append(el("span", "price-retailer", item.retailer));
+                    const meta = el("div", "price-meta");
+                    meta.append(el("span", "", item.location));
+                    meta.append(el("span", "", item.date || "Date not specified"));
+                    if (item.discounted) meta.append(el("span", "price-discount", "Recorded as discounted"));
+                    row.append(main, meta);
+                    list.append(row);
+                });
+                container.append(list);
+            }
+            container.append(el("p", "price-disclaimer",
+                "Crowdsourced observations from Open Prices, not guaranteed current shelf prices."));
+        } catch (error) {
+            container.replaceChildren();
+            container.append(el("h4", "price-section-title", "UK price observations"));
+            container.append(el("p", "price-empty", error.message));
+        }
     }
 
     function renderNotFound(text) {

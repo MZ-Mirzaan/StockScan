@@ -606,3 +606,22 @@ input {
         display: none;
     }
 }
+
+
+/* UK price observations */
+.price-section { border-top:1px solid var(--border); padding:20px 22px 22px; }
+.price-section-title { margin:0 0 13px; color:var(--text); font-size:13px; font-weight:650; }
+.price-loading,.price-empty,.price-disclaimer { color:var(--muted); font-size:11px; line-height:1.6; }
+.price-list { display:flex; flex-direction:column; }
+.price-row { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:12px 0; border-bottom:1px solid var(--border); }
+.price-row:last-child { border-bottom:none; }
+.price-main,.price-meta { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.price-amount { color:#69d5a7; font-size:18px; }
+.price-retailer { color:var(--text); font-size:11px; }
+.price-meta { align-items:flex-end; color:var(--muted); font-size:10px; text-align:right; }
+.price-discount { color:#e7bd72; }
+.price-disclaimer { margin:13px 0 0; }
+@media (max-width:600px) {
+ .price-row { align-items:flex-start; flex-direction:column; gap:7px; }
+ .price-meta { align-items:flex-start; text-align:left; }
+}

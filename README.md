@@ -1,10 +1,10 @@
 # StockScan
 
-**A lightweight barcode-based product lookup application built with Flask and the Open Food Facts API.**
+**A lightweight barcode-based product lookup application built with Flask, Open Food Facts and Open Prices.**
 
 StockScan lets you scan a product barcode or enter it manually to retrieve publicly available product information. It is designed as a small, locally run application with a simple dark interface and a local search history.
 
-> **Current scope:** StockScan retrieves product information from Open Food Facts. It does not currently retrieve live supermarket prices or maintain its own product catalogue.
+> **Current scope:** Product information comes from Open Food Facts. UK GBP price observations are retrieved separately from Open Prices when available. These are crowdsourced observations, not guaranteed live supermarket prices.
 
 ---
 
@@ -32,6 +32,8 @@ StockScan lets you scan a product barcode or enter it manually to retrieve publi
 - Look up products by EAN/UPC barcode.
 - Manually enter a barcode or use a USB barcode scanner that behaves like a keyboard.
 - Display product name, brand, quantity, categories and product image when available.
+- Retrieve GBP price observations associated with UK locations from Open Prices.
+- Show retailer/location details, observation dates and discount flags when supplied.
 - Keep the ten most recent searches locally.
 - Clear search history from the interface.
 - Responsive dark-themed interface.
@@ -52,6 +54,7 @@ Product information is retrieved when a lookup is made. StockScan does not downl
 |---|---|---|
 | Backend | Python, Flask | Local web application and JSON endpoints |
 | Product data | Open Food Facts API | Barcode-based product information |
+| Price observations | Open Prices API | Crowdsourced GBP prices associated with UK locations |
 | HTTP client | Requests | Calls the external product API |
 | Local persistence | SQLite | Stores recent lookup history only |
 | Frontend | HTML, CSS, JavaScript | Search interface and result rendering |
@@ -88,6 +91,7 @@ py --version
 git clone https://github.com/MZ-Mirzaan/StockScan.git
 cd StockScan
 ```
+
 
 
 ### 2. Create a virtual environment
@@ -171,7 +175,7 @@ StockScan exposes the following local endpoints:
 |---|---|---|
 | `GET` | `/` | Renders the main lookup page |
 | `POST` | `/api/search` | Looks up a barcode through Open Food Facts |
-| `GET` | `/api/history` | Returns recent local searches |
+| `GET` | `/api/prices/<barcode>` | Returns available UK GBP price observations for a barcode |\n| `GET` | `/api/history` | Returns recent local searches |
 | `DELETE` | `/api/history/clear` | Clears local search history |
 
 ### Example request
@@ -230,7 +234,7 @@ StockScan/
 
 ### Product information
 
-StockScan currently uses the Open Food Facts API:
+StockScan uses the Open Food Facts API for product information:
 
 - Website: https://world.openfoodfacts.org/
 - API documentation: https://openfoodfacts.github.io/documentation/
@@ -303,6 +307,7 @@ Another application may be using port 5000. Stop that application or change the 
 ## Development notes
 
 - Keep product API integration in `app/openfoodfacts.py`.
+- Keep price-observation integration in `app/openprices.py`.
 - Keep Flask routes in `app/routes.py`.
 - Keep SQLite history logic in `app/database.py`.
 - Do not commit `.venv`, `instance/stockscan.db`, local secrets or machine-specific files.
@@ -311,6 +316,7 @@ Another application may be using port 5000. Stop that application or change the 
 ## Acknowledgements
 
 - [Open Food Facts](https://world.openfoodfacts.org/) for its open product database and API.
+- [Open Prices](https://prices.openfoodfacts.org/) for crowdsourced price observations.
 - Flask for the lightweight Python web framework.
 - The Python community for the libraries used in this project.
 

@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, render_template, request
 from app.database import clear_lookup_history, get_recent_history, save_lookup_history
 from app.openfoodfacts import find_external_product
+from app.openprices import find_uk_prices
 
 main = Blueprint("main", __name__)
 
@@ -43,3 +44,18 @@ def delete_history():
         return jsonify(success=True, message="Lookup history cleared.")
     except Exception:
         return jsonify(success=False, message="Unable to clear lookup history."), 500
+
+
+@main.get("/api/prices/<barcode>")
+def uk_prices(barcode):
+    barcode = str(barcode).strip()
+    if not barcode or len(barcode) > 50:
+        return jsonify(success=False, message="Invalid barcode."), 400
+    try:
+        prices = find_uk_prices(barcode)
+    except RuntimeError:
+        return jsonify(success=False, prices=[],
+            message="Open Prices is temporarily unavailable. Product lookup still works."), 502
+    return jsonify(success=True, prices=prices,
+        message=("UK price observations found." if prices else
+                 "No UK GBP price observations were found for this barcode."))
