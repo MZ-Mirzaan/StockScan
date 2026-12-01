@@ -1,38 +1,38 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-    const dateElement = document.getElementById("currentDate");
+    const input = document.getElementById("barcodeInput");
+    const form = document.getElementById("barcodeForm");
+    const button = document.getElementById("searchButton");
+    const message = document.getElementById("searchMessage");
+    const clearButton = document.getElementById("clearHistory");
 
-    if (dateElement) {
-        dateElement.textContent = new Date().toLocaleDateString(
-            undefined,
-            {
-                weekday: "long",
-                year: "numeric",
-                month: "long",
-                day: "numeric"
-            }
-        );
-    }
+    // Automatically focus barcode input
+    input.focus();
 
-    const barcodeInput = document.getElementById("barcodeInput");
-    const searchButton = document.getElementById("searchButton");
+    // Handle search submission
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
 
-    function searchBarcode() {
-        const barcode = barcodeInput.value.trim();
+        const barcode = input.value.trim();
+
+        message.hidden = false;
+        message.className = "search-message";
 
         if (!barcode) {
-            barcodeInput.focus();
+            message.textContent = "Please enter or scan a barcode.";
+            message.classList.add("error");
+            input.focus();
             return;
         }
 
-        alert("Barcode search will be connected in the next development stage.");
-    }
+        // Actual lookup will be implemented next
+        message.textContent = "Barcode lookup is being connected.";
+    });
 
-    searchButton.addEventListener("click", searchBarcode);
-
-    barcodeInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-            searchBarcode();
-        }
+    // Clear the barcode input
+    clearButton.addEventListener("click", () => {
+        input.value = "";
+        message.hidden = true;
+        input.focus();
     });
 });

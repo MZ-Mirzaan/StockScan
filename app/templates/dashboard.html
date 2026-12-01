@@ -1,110 +1,96 @@
 
 {% extends "base.html" %}
 
-{% block title %}Dashboard | StockScan{% endblock %}
+{% block title %}Product Lookup | StockScan{% endblock %}
 
 {% block content %}
 
-<section class="page-content">
+<section class="lookup-workspace">
 
-    <div class="welcome-section">
-        <div>
-            <span class="eyebrow">OVERVIEW</span>
-            <h1>Dashboard</h1>
-            <p>Monitor your product catalogue and barcode activity.</p>
-        </div>
-
-        <div class="date-display" id="currentDate"></div>
+    <div class="intro">
+        <div class="eyebrow">PRODUCT INTELLIGENCE</div>
+        <h1>Product Lookup</h1>
+        <p>Scan a barcode or enter it manually to find product information.</p>
     </div>
 
-    <div class="database-banner {{ 'connected' if db_connected else 'disconnected' }}">
-        <div class="status-indicator"></div>
-        <div>
-            <strong>
-                {{ 'Database connected' if db_connected else 'Database unavailable' }}
-            </strong>
-            <p>
-                {{ 'Successfully connected to BarcodeLookupDB' if db_connected
-                   else 'Unable to retrieve database information' }}
-            </p>
-        </div>
-    </div>
+    <section class="search-panel">
 
-    <div class="section-heading">
-        <div>
-            <h3>Catalogue overview</h3>
-            <p>Your product database at a glance.</p>
-        </div>
-    </div>
+        <form id="barcodeForm">
 
-    <div class="stats-grid">
+            <label for="barcodeInput">Barcode</label>
 
-        <div class="stat-card">
-            <div class="stat-icon blue">▣</div>
-            <span>Total products</span>
-            <h2>{{ "{:,}".format(stats.total_products) }}</h2>
-            <small>Products in your catalogue</small>
-        </div>
+            <div class="search-box">
 
-        <div class="stat-card">
-            <div class="stat-icon purple">▤</div>
-            <span>Unique barcodes</span>
-            <h2>{{ "{:,}".format(stats.unique_barcodes) }}</h2>
-            <small>Distinct barcode values</small>
-        </div>
+                <svg class="search-icon" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8">
+                    <path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/>
+                </svg>
 
-        <div class="stat-card">
-            <div class="stat-icon green">⌕</div>
-            <span>API provider</span>
-            <h2 class="provider-name">Open Food Facts</h2>
-            <small>External product information</small>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon orange">◷</div>
-            <span>Lookup activity</span>
-            <h2>0</h2>
-            <small>Lookups recorded today</small>
-        </div>
-
-    </div>
-
-    <div class="section-heading lookup-heading">
-        <div>
-            <h3>Quick barcode lookup</h3>
-            <p>Find a product using its barcode.</p>
-        </div>
-    </div>
-
-    <div class="lookup-card">
-        <div class="lookup-icon">⌕</div>
-
-        <div class="lookup-content">
-            <h4>Search your product catalogue</h4>
-            <p>Enter a barcode or use a USB barcode scanner.</p>
-
-            <div class="search-wrapper">
                 <input
                     type="text"
                     id="barcodeInput"
-                    placeholder="Enter or scan barcode..."
+                    name="barcode"
+                    placeholder="Scan or enter barcode..."
                     autocomplete="off"
+                    autofocus
                 >
 
-                <button id="searchButton">
-                    Search Product
+                <button type="submit" id="searchButton">
+                    Search
+                    <span>↵</span>
                 </button>
+
             </div>
 
-            <small class="search-hint">
-                Press Enter to search.
-            </small>
-        </div>
-    </div>
+            <div class="input-hint">
+                <span class="hint-key">ENTER</span>
+                Press Enter to search
+                <span class="hint-divider">·</span>
+                USB barcode scanners supported
+            </div>
 
-    <div class="footer-note">
-        StockScan <span>•</span> Product Intelligence Workspace
-    </div>
+        </form>
+
+        <div id="searchMessage" class="search-message" hidden></div>
+
+    </section>
+
+    <!-- Search results will appear here -->
+    <section id="searchResults" class="results-section" hidden>
+    </section>
+
+    <section class="history-section">
+
+        <div class="section-header">
+            <div>
+                <h2>Recent searches</h2>
+                <p>Your recently looked-up products.</p>
+            </div>
+
+            <button type="button" id="clearHistory" class="text-button">
+                Clear history
+            </button>
+        </div>
+
+        <div id="historyList" class="history-list">
+
+            <div class="empty-history">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                </div>
+
+                <h3>No recent searches</h3>
+                <p>Your lookup history will appear here.</p>
+            </div>
+
+        </div>
+
+    </section>
 
 </section>
 

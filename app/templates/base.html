@@ -8,71 +8,41 @@
     <title>{% block title %}StockScan{% endblock %}</title>
 
     <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-
-    <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
-    <div class="app-layout">
+    <div class="app-shell">
 
-        <aside class="sidebar">
-            <div class="brand">
-                <div class="brand-icon">S</div>
-                <div>
-                    <h4>StockScan</h4>
-                    <small>PRODUCT INTELLIGENCE</small>
+        <header class="topbar">
+            <a href="/" class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14"/>
+                    </svg>
+                </div>
+
+                <span>StockScan</span>
+            </a>
+
+            <div class="header-right">
+                <div class="connection-status">
+                    <span class="status-dot {{ 'online' if db_connected else 'offline' }}"></span>
+                    <span>{{ 'Connected' if db_connected else 'Disconnected' }}</span>
                 </div>
             </div>
-
-            <div class="nav-section">WORKSPACE</div>
-
-            <a href="/" class="nav-link active">
-                <span>▦</span> Dashboard
-            </a>
-
-            <a href="#" class="nav-link">
-                <span>⌕</span> Barcode Lookup
-            </a>
-
-            <a href="#" class="nav-link">
-                <span>▣</span> Products
-            </a>
-
-            <a href="#" class="nav-link">
-                <span>◷</span> Lookup History
-            </a>
-
-            <div class="nav-section settings-label">SYSTEM</div>
-
-            <a href="#" class="nav-link">
-                <span>⚙</span> Settings
-            </a>
-
-            <div class="sidebar-footer">
-                <div class="connection-dot"></div>
-                <div>
-                    <strong>Database</strong>
-                    <small>SQL Server</small>
-                </div>
-            </div>
-        </aside>
+        </header>
 
         <main class="main-content">
-            <header class="topbar">
-                <div>
-                    <span class="breadcrumb-text">Workspace / Dashboard</span>
-                </div>
-
-                <div class="topbar-right">
-                    <span class="system-label">LOCAL INSTANCE</span>
-                    <div class="avatar">S</div>
-                </div>
-            </header>
-
             {% block content %}{% endblock %}
         </main>
+
+        <footer class="app-footer">
+            <span>StockScan</span>
+            <span class="footer-separator">·</span>
+            <span>Product Intelligence</span>
+        </footer>
 
     </div>
 
