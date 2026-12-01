@@ -11,7 +11,10 @@ def get_connection():
     database = os.getenv("DB_NAME")
     username = os.getenv("DB_USER")
     password = os.getenv("DB_PASSWORD")
-    driver = os.getenv("DB_DRIVER", "ODBC Driver 17 for SQL Server")
+    driver = os.getenv(
+        "DB_DRIVER",
+        "ODBC Driver 17 for SQL Server"
+    )
 
     connection_string = (
         f"DRIVER={{{driver}}};"
@@ -27,25 +30,106 @@ def get_connection():
     return pyodbc.connect(connection_string)
 
 
-def get_dashboard_stats():
+def find_product(barcode):
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
         cursor.execute("""
-            SELECT
-                COUNT(*) AS TotalProducts,
-                COUNT(DISTINCT BarCode) AS UniqueBarcodes
+            SELECT TOP 1
+                ProductID,
+                ProductCode,
+                ProductDescription,
+                CostPrice,
+                RetailPrice,
+                BarCode
             FROM dbo.Products
-        """)
+            WHERE BarCode = ?
+        """, barcode)
 
-        result = cursor.fetchone()
+        row = cursor.fetchone()
+
+        if not row:
+            return None
 
         return {
-            "total_products": result.TotalProducts,
-            "unique_barcodes": result.UniqueBarcodes
+            "product_id": row.ProductID,
+            "product_code": row.ProductCode,
+            "name": row.ProductDescription.strip(),
+            "cost_price": float(row.CostPrice),
+            "retail_price": float(row.RetailPrice),
+            "barcode": row.BarCode,
+            "source": "local"
         }
+
+    finally:
+        connection.close()
+
+
+def save_lookup_history(barcode, product_name, source, found):
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            INSERT INTO dbo.LookupHistory
+                (Barcode, ProductName, Source, Found)
+            VALUES (?, ?, ?, ?)
+        """, barcode, product_name, source, found)
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+
+def get_recent_history(limit=10):
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT TOP (?)
+                LookupID,
+                Barcode,
+                ProductName,
+                Source,
+                Found,
+                LookedUpAt
+            FROM dbo.LookupHistory
+            ORDER BY LookedUpAt DESC
+        """, limit)
+
+        rows = cursor.fetchall()
+
+        return [
+            {
+                "id": row.LookupID,
+                "barcode": row.Barcode,
+                "name": row.ProductName or "Unknown product",
+                "source": row.Source,
+                "found": bool(row.Found),
+                "looked_up_at": row.LookedUpAt.strftime(
+                    "%d %b %Y, %H:%M"
+                )
+            }
+            for row in rows
+        ]
+
+    finally:
+        connection.close()
+
+
+def clear_lookup_history():
+    connection = get_connection()
+
+    try:
+        cursor = connection.cursor()
+        cursor.execute("DELETE FROM dbo.LookupHistory")
+        connection.commit()
 
     finally:
         connection.close()
