@@ -30,13 +30,13 @@ StockScan lets you scan a product barcode or enter it manually to retrieve publi
 ## Screenshots
 
 ### Dashboard
-![StockScan dashboard](docs/screenshots/dashboard.png)
+![StockScan dashboard](app/screenshots/dashboard.png)
 
 ### Product Lookup
-![Product information retrieved using Open Food Facts](docs/screenshots/product-lookup.png)
+![Product information retrieved using Open Food Facts](app/screenshots/product-lookup.png)
 
 ### Search History
-![Recent barcode lookup history](docs/screenshots/search-history.png)
+![Recent barcode lookup history](app/screenshots/search-history.png)
 
 ## Features
 
