@@ -27,6 +27,17 @@ StockScan lets you scan a product barcode or enter it manually to retrieve publi
 - [Development notes](#development-notes)
 - [Acknowledgements](#acknowledgements)
 
+## Screenshots
+
+### Dashboard
+![StockScan dashboard](docs/screenshots/dashboard.png)
+
+### Product Lookup
+![Product information retrieved using Open Food Facts](docs/screenshots/product-lookup.png)
+
+### Search History
+![Recent barcode lookup history](docs/screenshots/search-history.png)
+
 ## Features
 
 - Look up products by EAN/UPC barcode.
